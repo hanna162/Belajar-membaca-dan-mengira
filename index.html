@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Smart Start Kids</title>
+  <script src="https://tailwindcss.com"></script>
+  <style>
+    :root{--ink:#3d416d;--purple:#7967c9;--shadow:0 12px 0 rgba(89,76,144,.08)}
+    body{margin:0;font-family:"DM Sans",sans-serif;color:var(--ink);background:#fffaf0}
+    .app-shell{width:100%;min-height:100vh;padding:18px}
+    .view{display:none}.view.active{display:block}
+    .hero-card,.panel-card,.module-card{box-shadow:var(--shadow);border-radius:24px}
+    .hero-card{padding:20px;background:var(--purple);color:#fff}
+    .module-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:15px}
+    .module-card{border:0;padding:0;text-align:left;background:#fff;overflow:hidden}
+    .module-image{width:100%;height:130px;object-fit:cover}
+    .module-info{padding:14px}
+    .panel-card{background:#fff;padding:20px;text-align:center;margin-top:14px}
+    .display-tile{width:180px;height:180px;margin:0 auto 12px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(145deg,#fff0a8,#ffd7e8);font-size:64px;font-weight:bold;color:#6757aa}
+    .speak-button{width:100%;padding:12px;border-radius:14px;font-weight:800;border:0}
+    .choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+    .choice-button{min-height:55px;border-radius:16px;background:#eef7ff;color:#4a5c94;font-size:18px;font-weight:bold;box-shadow:inset 0 -4px 0 rgba(80,108,163,.1)}
+    .choice-button:nth-child(even){background:#fff0bb;color:#966f17}
+    .nav-btn{padding:8px 14px;border-radius:12px;font-weight:700;background:#f0eef9;color:#504a72}
+    .nav-btn-primary{background:var(--purple);color:#fff}
+  </style>
+</head>
+<body>
+<div class="app-shell max-w-md mx-auto">
+  <div class="flex justify-between items-center mb-4">
+    <div class="flex items-center gap-2"><span class="text-2xl">✏️</span><div><h1 class="font-bold text-base text-[#5c4b9d] leading-none">Smart Start</h1><p class="text-[9px] font-extrabold text-[#8d82b2]">KIDS HUB</p></div></div>
+    <button class="bg-white px-3 py-1.5 rounded-full font-bold text-xs shadow-sm flex items-center gap-1 text-[#805d00]">⭐ <span id="star-count">0</span> Bintang</button>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboard-view" class="view active">
+    <div class="hero-card"><span class="bg-[#f8b7d2] text-[#512c3d] text-[10px] font-bold px-2 py-0.5 rounded-full">Mari Membaca & Mengira! 🚀</span><h2 class="text-xl font-bold mt-2">Hai, Jom Belajar!</h2><p class="text-xs text-[#ebdfff] mt-1">Pilih modul di bawah untuk mula bermain.</p></div>
+    <div class="module-grid">
+      <button class="module-card" onclick="openModule(1)"><img class="module-image" src="https://unsplash.com"><div class="module-info"><h4 class="font-bold text-[#504a72] text-sm">Modul 1: Mengenal Huruf ABC</h4><p class="text-[11px] text-slate-400 mt-0.5">Sebutan nama huruf tunggal standard.</p></div></button>
+      <button class="module-card" onclick="openModule(2)"><img class="module-image" src="https://unsplash.com"><div class="module-info"><h4 class="font-bold text-[#504a72] text-sm">Modul 2: Suku Kata Berperingkat</h4><p class="text-[11px] text-slate-400 mt-0.5">Membaca suku kata dan ayat mudah.</p></div></button>
+      <button class="module-card" onclick="openModule(3)"><img class="module-image" src="https://unsplash.com"><div class="module-info"><h4 class="font-bold text-[#504a72] text-sm">Modul 3: Mengenal & Mengira 123</h4><p class="text-[11px] text-slate-400 mt-0.5">Kenal nombor dan belajar mengira kuantiti.</p></div></button>
+    </div>
+  </div>
+
+  <!-- LESSON VIEW -->
+  <div id="lesson-view" class="view">
+    <div class="flex justify-between items-center mb-3"><button class="nav-btn text-xs" onclick="showDashboard()">◀ Kembali</button><span id="lesson-progress-text" class="text-xs font-bold text-slate-400">Kad 1 dari 5</span></div>
+    <h2 id="lesson-title" class="font-bold text-lg text-[#514477]">Mengenal Huruf ABC</h2><p id="lesson-subtitle" class="text-xs text-slate-400 mb-3">Dengar sebutan betul.</p>
+    <div class="panel-card">
+      <div class="display-tile" id="card-display-char">A</div>
+      <h3 class="font-bold text-xl text-[#504273] mt-1" id="card-display-word">Ayam</h3>
+      <p class="text-[11px] text-slate-400 font-bold my-1" id="card-display-tip">Nama Huruf: A</p>
+      <div id="counting-visual" class="text-2xl my-3 hidden tracking-widest"></div>
+      <button class="speak-button bg-[#7967c9] text-white shadow-[0_4px_0_#594b9a] text-sm" onclick="speakCurrentCard()">🔊 Dengar Sebutan</button>
+      <div id="quiz-section" class="hidden"><p class="font-bold mt-3 text-[#7967c9] text-xs">Mana satu jawapan yang betul?</p><div class="choice-grid" id="quiz-choices"></div></div>
+    </div>
+    <div class="flex justify-between items-center mt-5"><button class="nav-btn text-xs" id="prev-btn" onclick="navigateCard(-1)">Sebelumnya</button><button class="nav-btn nav-btn-primary text-xs" id="next-btn" onclick="navigateCard(1)">Seterusnya</button></div>
+  </div>
+</div>
+
+<!-- Memanggil fail sistem audio luaran -->
+<script src="app.js"></script>
+</body>
+</html>
